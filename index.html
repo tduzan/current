@@ -671,8 +671,8 @@ function waterPanel(t,onChange){
 }
 function outdoorPanel(t,onChange){
  var p=mk('div','panel');
- var g=state.outdoor.goal;
- p.appendChild(sliderRow('Today',function(){return od(t);},function(n){state.outdoor.byDate[t]=n;save();onChange();},Math.max(120,g*2),function(n){return n+' / '+g+' min';},50,{marks:range15(Math.max(120,g*2)),tol:3}));
+ var g=Math.min(120,state.outdoor.goal);
+ p.appendChild(sliderRow('Today',function(){return od(t);},function(n){state.outdoor.byDate[t]=n;save();onChange();},120,function(n){return n+' / '+g+' min';},50,{marks:range15(120),tol:3}));
  return p;
 }
 function hm(getMin,setMin){
@@ -1038,7 +1038,7 @@ function configPanel(h){
  if(h.type==='water'){
   [['AM goal (oz)','goalAM'],['PM goal (oz)','goalPM'],['Daily goal (oz)','goalTotal']].forEach(function(a){g.appendChild(numInput(a[0],function(){return state.water[a[1]];},function(n){state.water[a[1]]=n;save();}));});
  }else if(h.type==='outdoor'){
-  g.appendChild(numInput('Daily goal (min)',function(){return state.outdoor.goal;},function(n){state.outdoor.goal=n;save();}));
+  g.appendChild(numInput('Daily goal (min)',function(){return state.outdoor.goal;},function(n){state.outdoor.goal=Math.max(15,Math.min(120,n));save();}));
  }else if(h.type==='quality'){
   g.appendChild(numInput('Time goal (min per kid)',function(){return state.quality.goalMin;},function(n){state.quality.goalMin=n;save();}));
  }else if(h.type==='brick'){

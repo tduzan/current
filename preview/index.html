@@ -205,8 +205,12 @@ body.bibg{background:transparent;padding-bottom:0}body.bibg::before{content:'';p
 body.fabg{background:transparent;padding-bottom:0}body.fabg::before{content:'';position:fixed;inset:-24px;z-index:-1;background:linear-gradient(rgba(8,12,16,.38),rgba(8,12,16,.58)),var(--fabg) center/cover no-repeat;filter:blur(5px)}body.fabg .back{text-shadow:0 1px 4px #000}
 .faart{position:fixed;left:50%;bottom:0;transform:translateX(-50%);height:260px;width:auto;max-width:100vw;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
 body.fabg .panel{background:rgba(14,18,24,.66)}
+/* Outdoor time (h8): blurred bg, centered hammock cutout flush at bottom */
+body.hmbg{background:transparent;padding-bottom:0}body.hmbg::before{content:'';position:fixed;inset:-24px;z-index:-1;background:linear-gradient(rgba(8,12,16,.38),rgba(8,12,16,.58)),var(--hmbg) center/cover no-repeat;filter:blur(5px)}body.hmbg .back{text-shadow:0 1px 4px #000}
+.hmart{position:fixed;left:50%;bottom:0;transform:translateX(-50%);height:280px;width:auto;max-width:100vw;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+body.hmbg .panel{background:rgba(14,18,24,.66)}
 .prart{position:fixed;left:0;bottom:0;width:min(92vw,440px);height:auto;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
-body.prbg #habitScr,body.albg #habitScr,body.dwbg #habitScr,body.slbg #habitScr,body.exbg #habitScr,body.pjbg #habitScr,body.bibg #habitScr,body.fabg #habitScr{position:relative;z-index:1}
+body.prbg #habitScr,body.albg #habitScr,body.dwbg #habitScr,body.slbg #habitScr,body.exbg #habitScr,body.pjbg #habitScr,body.bibg #habitScr,body.fabg #habitScr,body.hmbg #habitScr{position:relative;z-index:1}
 .dwart{position:fixed;right:0;bottom:0;height:min(37vh,330px);width:auto;max-width:96vw;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
 body.dwbg{background:transparent}body.dwbg::before{content:'';position:fixed;inset:-24px;z-index:-1;background:linear-gradient(rgba(8,12,16,.38),rgba(8,12,16,.58)),var(--dwbg) center/cover no-repeat;filter:blur(5px)}body.dwbg .back{text-shadow:0 1px 4px #000}
 .alart{position:fixed;left:50%;bottom:0;transform:translateX(-50%);height:min(48vh,440px);width:auto;max-width:96vw;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
@@ -1363,6 +1367,8 @@ var EX_ART='../images/exercise-seated.webp',EX_BG='../images/exercise-bg.webp';
 var PJ_ART='../images/projects-laptop.webp',PJ_BG='../images/projects-bg.webp';
 var BI_ART='../images/bible-reading.webp',BI_BG='../images/bible-bg.webp';
 var FA_ART='../images/family-toss.webp',FA_BG='../images/family-bg.webp';
+var HM_ART='../images/outdoor-hammock.webp',HM_BG='../images/outdoor-bg.webp';
+function fitHmArt(img,p){function f(){var r=p.getBoundingClientRect();var sp=window.innerHeight-r.bottom-8;var byW=window.innerWidth*((img.naturalHeight&&img.naturalWidth)?img.naturalHeight/img.naturalWidth:724/983);img.style.height=Math.max(70,Math.min(sp,byW,460))+'px';}window.__hmFit=f;f();img.onload=f;if(window.requestAnimationFrame)requestAnimationFrame(f);setTimeout(f,250);if(!window.__hmFitOn){window.__hmFitOn=1;window.addEventListener('resize',function(){if(window.__hmFit&&document.body.classList.contains('hmbg'))window.__hmFit();});}}
 function fitFaArt(img,p){function f(){var r=p.getBoundingClientRect();var sp=window.innerHeight-r.bottom-8;var byW=window.innerWidth*((img.naturalHeight&&img.naturalWidth)?img.naturalHeight/img.naturalWidth:987/778);img.style.height=Math.max(70,Math.min(sp,byW,440))+'px';}window.__faFit=f;f();img.onload=f;if(window.requestAnimationFrame)requestAnimationFrame(f);setTimeout(f,250);if(!window.__faFitOn){window.__faFitOn=1;window.addEventListener('resize',function(){if(window.__faFit&&document.body.classList.contains('fabg'))window.__faFit();});}}
 function fitBiArt(img,yb){function f(){var r=yb.getBoundingClientRect();var sp=window.innerHeight-r.bottom-12;var byW=window.innerWidth*((img.naturalHeight&&img.naturalWidth)?img.naturalHeight/img.naturalWidth:363/482);img.style.height=Math.max(90,Math.min(sp,byW,420))+'px';}window.__biFit=f;f();img.onload=f;if(window.requestAnimationFrame)requestAnimationFrame(f);setTimeout(f,250);if(!window.__biFitOn){window.__biFitOn=1;window.addEventListener('resize',function(){if(window.__biFit&&document.body.classList.contains('bibg'))window.__biFit();});}}
 function fitSlArt(img,p){function f(){var r=p.getBoundingClientRect();var sp=window.innerHeight-r.bottom-10;var byW=window.innerWidth*((img.naturalHeight&&img.naturalWidth)?img.naturalHeight/img.naturalWidth:576/649);img.style.height=Math.max(90,Math.min(sp,byW,400))+'px';}window.__slFit=f;f();img.onload=f;if(window.requestAnimationFrame)requestAnimationFrame(f);setTimeout(f,250);if(!window.__slFitOn){window.__slFitOn=1;window.addEventListener('resize',function(){if(window.__slFit&&document.body.classList.contains('slbg'))window.__slFit();});}}
@@ -1396,9 +1402,9 @@ function habitScreen(id){
  upd();
  if(h.id==='h7'||h.name==='Drinking Water'){var wa=document.createElement('img');wa.className='dwart';wa.src=DW_ART;wa.alt='Drinking water';el.appendChild(wa);}
  var sa=null;if(h.id==='h4'||h.name==='Nightly Reset'){var sa=document.createElement('img');sa.className='slart';sa.src=SL_ART;sa.alt='Brushing teeth before bed';el.appendChild(sa);}
- var exa=null;if(h.id==='h1'||h.name==='Exercise'){exa=document.createElement('img');exa.className='exart';exa.src=EX_ART;exa.alt='Resting after a workout';el.appendChild(exa);}else if(h.id==='h6'||h.name==='Quality Time with Both Kids'){exa=document.createElement('img');exa.className='faart';exa.src=FA_ART;exa.alt='Tossing a toddler in the air';el.appendChild(exa);}else if(h.id==='h2'||h.name==='Personal Project Progress'){exa=document.createElement('img');exa.className='pjart';exa.src=PJ_ART;exa.alt='Working on a laptop';el.appendChild(exa);}
+ var exa=null;if(h.id==='h1'||h.name==='Exercise'){exa=document.createElement('img');exa.className='exart';exa.src=EX_ART;exa.alt='Resting after a workout';el.appendChild(exa);}else if(h.id==='h8'||h.name==='Outdoor time'){exa=document.createElement('img');exa.className='hmart';exa.src=HM_ART;exa.alt='Relaxing in a hammock';el.appendChild(exa);}else if(h.id==='h6'||h.name==='Quality Time with Both Kids'){exa=document.createElement('img');exa.className='faart';exa.src=FA_ART;exa.alt='Tossing a toddler in the air';el.appendChild(exa);}else if(h.id==='h2'||h.name==='Personal Project Progress'){exa=document.createElement('img');exa.className='pjart';exa.src=PJ_ART;exa.alt='Working on a laptop';el.appendChild(exa);}
  var p=TYPES.indexOf(h.type)>-1?panelFor(h,t,refresh):null;
- if(p){el.appendChild(p);if(exa){if(exa.classList.contains('faart'))fitFaArt(exa,p);else fitExArt(exa,p);}if(sa&&p)fitSlArt(sa,p);return;}
+ if(p){el.appendChild(p);if(exa){if(exa.classList.contains('faart'))fitFaArt(exa,p);else if(exa.classList.contains('hmart'))fitHmArt(exa,p);else fitExArt(exa,p);}if(sa&&p)fitSlArt(sa,p);return;}
  var d0=isDone(h.id,t);
  var yb=mk('button','bigyn'+(d0?' on':''),d0?'✓ Done':'Done');
  yb.onclick=function(){var arr=state.done[t]||[];var i=arr.indexOf(h.id);if(i>-1)arr.splice(i,1);else arr.push(h.id);state.done[t]=arr;save();render();};
@@ -1438,6 +1444,7 @@ function render(){
  var isPj=!!(prh&&(prh.id==='h2'||prh.name==='Personal Project Progress'));if(isPj)document.documentElement.style.setProperty('--pjbg','url('+PJ_BG+')');document.body.classList.toggle('pjbg',isPj);
  var isBi=!!(prh&&(prh.id==='h5'||prh.name==='Daily Bible Reading'));if(isBi)document.documentElement.style.setProperty('--bibg','url('+BI_BG+')');document.body.classList.toggle('bibg',isBi);
  var isFa=!!(prh&&(prh.id==='h6'||prh.name==='Quality Time with Both Kids'));if(isFa)document.documentElement.style.setProperty('--fabg','url('+FA_BG+')');document.body.classList.toggle('fabg',isFa);
+ var isHm=!!(prh&&(prh.id==='h8'||prh.name==='Outdoor time'));if(isHm)document.documentElement.style.setProperty('--hmbg','url('+HM_BG+')');document.body.classList.toggle('hmbg',isHm);
  document.documentElement.classList.toggle('habbg',route.name==='habits');document.documentElement.classList.toggle('cfgbg',route.name==='config'||route.name==='edit');
  progress();
  if(route.name==='habits')fitList();

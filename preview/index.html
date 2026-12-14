@@ -215,6 +215,10 @@ body.hkbg .panel{background:rgba(14,18,24,.66)}
 .odhead img.stkin{transform-origin:0 0;animation:stkHead .58s cubic-bezier(.22,.9,.32,1.12) both}
 .avatar.stkin{transform-origin:50% 100%;animation:popAv .5s cubic-bezier(.3,.7,.3,1) .1s both}
 @media (prefers-reduced-motion:reduce){.odhead img.stkin,.avatar.stkin{animation:none;opacity:1}}
+/* Habit-page menus and buttons slide in from the left on navigation (staggered top to bottom) */
+@keyframes menuSlideL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+#habitScr .mslide{animation:menuSlideL .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--msd,0ms)}
+@media (prefers-reduced-motion:reduce){#habitScr .mslide{animation:none;opacity:1}}
 /* Popover-card entrance for habit-page character cutouts (staggered 150 ms after the header peel) */
 @keyframes popCutC{0%{opacity:.25;transform:translateX(-50%) translateY(12px) scale(.6);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}55%{opacity:1;transform:translateX(-50%) translateY(-4px) scale(1.06);filter:drop-shadow(0 16px 14px rgba(0,0,0,.5))}78%{transform:translateX(-50%) translateY(1px) scale(.985)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1);filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}}
 @keyframes popCut{0%{opacity:.25;transform:translateY(12px) scale(.6);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}55%{opacity:1;transform:translateY(-4px) scale(1.06);filter:drop-shadow(0 16px 14px rgba(0,0,0,.5))}78%{transform:translateY(1px) scale(.985)}100%{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}}
@@ -1478,6 +1482,7 @@ function render(){
  progress();
  if(route.name==='habits')fitList();
  stickerIn();
+ menuSlideIn();
 }
 var __stkKey=null;
 function stickerIn(){
@@ -1494,6 +1499,26 @@ function stickerIn(){
   if(route.name==='home')document.querySelectorAll('#homeScr .avatar').forEach(function(e){cur.push(e);});
   cur.forEach(function(e){var pc=/art$/.test(e.className)&&e.parentElement&&e.parentElement.id==='habitScr'&&!e.parentElement.classList.contains('odhead')&&e.className!=='odhead';e.classList.remove('stkin','popin');void e.offsetWidth;e.classList.add(pc?'popin':'stkin');e.addEventListener('animationend',function(){e.classList.remove('stkin','popin');},{once:true});});
  });});
+}
+var __msKey=null;
+function menuSlideTargets(){
+ var s=document.getElementById('habitScr'),out=[];
+ s.querySelectorAll(':scope > button.back, :scope > .bigyn, :scope > .phd > button').forEach(function(e){out.push(e);});
+ s.querySelectorAll(':scope > .panel > *').forEach(function(e){out.push(e);});
+ out=out.filter(function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0;});
+ out.sort(function(a,b){var ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();return (ra.top-rb.top)||(ra.left-rb.left);});
+ return out;
+}
+function menuSlideApply(){
+ if(route.name!=='habit')return;
+ menuSlideTargets().forEach(function(e,i){e.classList.remove('mslide');void e.offsetWidth;e.style.setProperty('--msd',Math.min(i,8)*35+'ms');e.classList.add('mslide');e.addEventListener('animationend',function(ev){if(ev.target===e){e.classList.remove('mslide');e.style.removeProperty('--msd');}},{once:true});});
+}
+function menuSlideIn(){
+ var k=route.name+'/'+(route.id||'')+(route.name==='habit'&&route.id==='h1'?'/'+(window.__exTab||'today'):'');
+ if(k===__msKey)return; __msKey=k;
+ if(route.name!=='habit')return;
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ requestAnimationFrame(function(){requestAnimationFrame(menuSlideApply);});
 }
 /* removed old list renderer (renderOld), kept only as a comment
 function renderOld(){

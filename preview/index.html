@@ -211,10 +211,10 @@ body.hkbg{background:transparent;padding-bottom:0}body.hkbg::before{content:'';p
 body.hkbg .panel{background:rgba(14,18,24,.66)}
 /* Sticker-apply animation (proof of concept): header title image + home avatar roll on when switching pages/tabs */
 @keyframes stkHead{0%{opacity:0;transform:perspective(700px) rotateX(-62deg) rotateY(22deg) scale(1.08)}35%{opacity:1}70%{transform:perspective(700px) rotateX(5deg) rotateY(-2deg) scale(1.015)}100%{opacity:1;transform:perspective(700px) rotateX(0deg) rotateY(0deg) scale(1)}}
-@keyframes stkAv{0%{opacity:0;transform:translateX(-50%) perspective(900px) rotateX(-50deg) rotateY(-26deg) scale(1.06)}35%{opacity:1}70%{transform:translateX(-50%) perspective(900px) rotateX(4deg) rotateY(2deg) scale(1.012)}100%{opacity:1;transform:translateX(-50%) perspective(900px) rotateX(0deg) rotateY(0deg) scale(1)}}
+@keyframes popAv{0%{opacity:.25;transform:translateX(-50%) translateY(12px) scale(.6);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}55%{opacity:1;transform:translateX(-50%) translateY(-4px) scale(1.06);filter:drop-shadow(0 18px 14px rgba(0,0,0,.5))}78%{transform:translateX(-50%) translateY(1px) scale(.985)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1);filter:drop-shadow(0 8px 6px rgba(0,0,0,.35))}}
 .odhead img.stkin{transform-origin:0 0;animation:stkHead .58s cubic-bezier(.22,.9,.32,1.12) both}
-.avatar.stkin{transform-origin:100% 0;animation:stkAv .62s cubic-bezier(.22,.9,.32,1.12) .1s both}
-@media (prefers-reduced-motion:reduce){.odhead img.stkin,.avatar.stkin{animation:none}}
+.avatar.stkin{transform-origin:50% 100%;animation:popAv .5s cubic-bezier(.3,.7,.3,1) .1s both}
+@media (prefers-reduced-motion:reduce){.odhead img.stkin,.avatar.stkin{animation:none;opacity:1}}
 html,body{overflow-x:clip}
 /* Healthy Eating (h11): blurred bg, centered apple cutout flush at bottom */
 body.apbg{background:transparent;padding-bottom:0}body.apbg::before{content:'';position:fixed;inset:-24px;z-index:-1;background:linear-gradient(rgba(8,12,16,.38),rgba(8,12,16,.58)),var(--apbg) center/cover no-repeat;filter:blur(5px)}body.apbg .back{text-shadow:0 1px 4px #000}

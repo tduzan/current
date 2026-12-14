@@ -164,8 +164,16 @@ body.sub h1,body.sub #date{display:none}
 #add{display:flex;gap:8px;margin-top:16px}
 #add input{flex:1;font-size:16px;padding:12px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px}
 #add button{font-size:16px;padding:12px 18px;background:var(--orange);color:#0b0d0f;font-weight:700;border:0;border-radius:10px}
+/* Nightly Reset (h4): scroll-free layout, blurred bg, bottom-left cutout */
+body.slbg{background:transparent;padding-top:8px;padding-bottom:0}body.slbg::before{content:'';position:fixed;inset:-24px;z-index:-1;background:linear-gradient(rgba(8,12,16,.38),rgba(8,12,16,.58)),var(--slbg) center/cover no-repeat;filter:blur(5px)}body.slbg .back{text-shadow:0 1px 4px #000;min-height:36px;padding:4px 0}
+.slart{position:fixed;left:0;bottom:0;height:max(140px,min(38vh,330px,calc(100vh - 520px)));width:auto;max-width:100vw;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+body.slbg .odhead{margin:0 0 4px}body.slbg .phd .chip{margin-top:6px}
+body.slbg .panel{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin:6px 0 0;padding:8px 10px;background:rgba(14,18,24,.66);backdrop-filter:blur(2px)}
+body.slbg .panel .note,body.slbg .panel h4{grid-column:1/-1;margin:0}body.slbg .panel .note{font-size:12px;color:#c9d2da}body.slbg .panel h4{margin-top:2px}
+body.slbg .panel .item{margin:0;min-height:44px;gap:8px;padding:2px 8px 2px 6px;font-size:14px;line-height:1.2;background:rgba(255,255,255,.05);border-radius:10px}
+body.slbg .panel .item span{flex:1;min-width:0;overflow-wrap:anywhere}body.slbg .panel input[type=checkbox]{width:28px;height:28px}
 .prart{position:fixed;left:0;bottom:0;width:min(92vw,440px);height:auto;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
-body.prbg #habitScr,body.albg #habitScr,body.dwbg #habitScr{position:relative;z-index:1}
+body.prbg #habitScr,body.albg #habitScr,body.dwbg #habitScr,body.slbg #habitScr{position:relative;z-index:1}
 .dwart{position:fixed;right:0;bottom:0;height:min(37vh,330px);width:auto;max-width:96vw;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
 body.dwbg{background:transparent}body.dwbg::before{content:'';position:fixed;inset:-24px;z-index:-1;background:linear-gradient(rgba(8,12,16,.38),rgba(8,12,16,.58)),var(--dwbg) center/cover no-repeat;filter:blur(5px)}body.dwbg .back{text-shadow:0 1px 4px #000}
 .alart{position:fixed;left:50%;bottom:0;transform:translateX(-50%);height:min(48vh,440px);width:auto;max-width:96vw;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
@@ -1315,6 +1323,7 @@ var AL_ART='images/learning-reading.webp';
 var AL_BG='images/learning-bg.webp';
 var DW_ART='images/water-drinking.webp';
 var DW_BG='images/water-bg.webp';
+var SL_ART='images/sleep-brushing.webp',SL_BG='images/sleep-bg.webp';
 var NAV_HAB='images/nav-habits.webp';
 var NAV_HIS='images/nav-history.webp';
 var OD_HEAD='images/outdoor-time-head.webp';
@@ -1343,6 +1352,7 @@ function habitScreen(id){
  function refresh(){upd();progress();}
  upd();
  if(h.id==='h7'||h.name==='Drinking Water'){var wa=document.createElement('img');wa.className='dwart';wa.src=DW_ART;wa.alt='Drinking water';el.appendChild(wa);}
+ if(h.id==='h4'||h.name==='Nightly Reset'){var sa=document.createElement('img');sa.className='slart';sa.src=SL_ART;sa.alt='Brushing teeth before bed';el.appendChild(sa);}
  var p=TYPES.indexOf(h.type)>-1?panelFor(h,t,refresh):null;
  if(p){el.appendChild(p);return;}
  var d0=isDone(h.id,t);
@@ -1378,6 +1388,7 @@ function render(){
  var prh=route.name==='habit'?habitById(route.id):null;var isPr=!!(prh&&(prh.id==='h9'||prh.name==='Prayer'));if(isPr)document.documentElement.style.setProperty('--prbg','url('+PR_BG+')');document.body.classList.toggle('prbg',isPr);
  var isAl=!!(prh&&(prh.id==='h3'||prh.name==='Active Learning'));if(isAl)document.documentElement.style.setProperty('--albg','url('+AL_BG+')');document.body.classList.toggle('albg',isAl);
  var isDw=!!(prh&&(prh.id==='h7'||prh.name==='Drinking Water'));if(isDw)document.documentElement.style.setProperty('--dwbg','url('+DW_BG+')');document.body.classList.toggle('dwbg',isDw);
+ var isSl=!!(prh&&(prh.id==='h4'||prh.name==='Nightly Reset'));if(isSl)document.documentElement.style.setProperty('--slbg','url('+SL_BG+')');document.body.classList.toggle('slbg',isSl);
  document.documentElement.classList.toggle('habbg',route.name==='habits');document.documentElement.classList.toggle('cfgbg',route.name==='config'||route.name==='edit');
  progress();
  if(route.name==='habits')fitList();

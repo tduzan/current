@@ -209,6 +209,13 @@ body.fabg .panel{background:rgba(14,18,24,.66)}
 body.hkbg{background:transparent;padding-bottom:0}body.hkbg::before{content:'';position:fixed;inset:-24px;z-index:-1;background:linear-gradient(rgba(8,12,16,.38),rgba(8,12,16,.58)),var(--hkbg) center/cover no-repeat;filter:blur(5px)}body.hkbg .back{text-shadow:0 1px 4px #000}
 .hkart{position:fixed;left:50%;bottom:0;transform:translateX(-50%);height:280px;width:auto;max-width:100vw;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
 body.hkbg .panel{background:rgba(14,18,24,.66)}
+/* Sticker-apply animation (proof of concept): header title image + home avatar roll on when switching pages/tabs */
+@keyframes stkHead{0%{opacity:0;transform:perspective(700px) rotateX(-62deg) rotateY(22deg) scale(1.08)}35%{opacity:1}70%{transform:perspective(700px) rotateX(5deg) rotateY(-2deg) scale(1.015)}100%{opacity:1;transform:perspective(700px) rotateX(0deg) rotateY(0deg) scale(1)}}
+@keyframes stkAv{0%{opacity:0;transform:translateX(-50%) perspective(900px) rotateX(-50deg) rotateY(-26deg) scale(1.06)}35%{opacity:1}70%{transform:translateX(-50%) perspective(900px) rotateX(4deg) rotateY(2deg) scale(1.012)}100%{opacity:1;transform:translateX(-50%) perspective(900px) rotateX(0deg) rotateY(0deg) scale(1)}}
+.odhead img.stkin{transform-origin:0 0;animation:stkHead .58s cubic-bezier(.22,.9,.32,1.12) both}
+.avatar.stkin{transform-origin:100% 0;animation:stkAv .62s cubic-bezier(.22,.9,.32,1.12) .1s both}
+@media (prefers-reduced-motion:reduce){.odhead img.stkin,.avatar.stkin{animation:none}}
+html,body{overflow-x:clip}
 /* Healthy Eating (h11): blurred bg, centered apple cutout flush at bottom */
 body.apbg{background:transparent;padding-bottom:0}body.apbg::before{content:'';position:fixed;inset:-24px;z-index:-1;background:linear-gradient(rgba(8,12,16,.38),rgba(8,12,16,.58)),var(--apbg) center/cover no-repeat;filter:blur(5px)}body.apbg .back{text-shadow:0 1px 4px #000}
 .apart{position:fixed;left:50%;bottom:0;transform:translateX(-50%);height:280px;width:auto;max-width:100vw;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
@@ -1463,6 +1470,23 @@ function render(){
  document.documentElement.classList.toggle('habbg',route.name==='habits');document.documentElement.classList.toggle('cfgbg',route.name==='config'||route.name==='edit');
  progress();
  if(route.name==='habits')fitList();
+ stickerIn();
+}
+var __stkKey=null;
+function stickerIn(){
+ var k=route.name+'/'+(route.id||'')+(route.name==='habit'&&route.id==='h1'?'/'+(window.__exTab||'today'):'');
+ if(k===__stkKey)return; __stkKey=k;
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ var els=[];
+ if(route.name==='habit')document.querySelectorAll('#habitScr .odhead img').forEach(function(e){els.push(e);});
+ if(route.name==='home')document.querySelectorAll('#homeScr .avatar').forEach(function(e){els.push(e);});
+ if(!els.length)return;
+ requestAnimationFrame(function(){requestAnimationFrame(function(){
+  var cur=[];
+  if(route.name==='habit')document.querySelectorAll('#habitScr .odhead img').forEach(function(e){cur.push(e);});
+  if(route.name==='home')document.querySelectorAll('#homeScr .avatar').forEach(function(e){cur.push(e);});
+  cur.forEach(function(e){e.classList.remove('stkin');void e.offsetWidth;e.classList.add('stkin');e.addEventListener('animationend',function(){e.classList.remove('stkin');},{once:true});});
+ });});
 }
 /* removed old list renderer (renderOld), kept only as a comment
 function renderOld(){

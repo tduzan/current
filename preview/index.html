@@ -165,7 +165,9 @@ body.sub h1,body.sub #date{display:none}
 #add input{flex:1;font-size:16px;padding:12px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px}
 #add button{font-size:16px;padding:12px 18px;background:var(--orange);color:#0b0d0f;font-weight:700;border:0;border-radius:10px}
 .prart{position:fixed;left:0;bottom:0;width:min(92vw,440px);height:auto;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
-body.prbg #habitScr,body.albg #habitScr{position:relative;z-index:1}
+body.prbg #habitScr,body.albg #habitScr,body.dwbg #habitScr{position:relative;z-index:1}
+.dwart{position:fixed;right:0;bottom:0;height:min(37vh,330px);width:auto;max-width:96vw;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+body.dwbg{background:transparent}body.dwbg::before{content:'';position:fixed;inset:-24px;z-index:-1;background:linear-gradient(rgba(8,12,16,.38),rgba(8,12,16,.58)),var(--dwbg) center/cover no-repeat;filter:blur(5px)}body.dwbg .back{text-shadow:0 1px 4px #000}
 .alart{position:fixed;left:50%;bottom:0;transform:translateX(-50%);height:min(48vh,440px);width:auto;max-width:96vw;margin:0;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
 body.albg{background:transparent}body.albg::before{content:'';position:fixed;inset:-24px;z-index:-1;background:linear-gradient(rgba(8,12,16,.38),rgba(8,12,16,.58)),var(--albg) center/cover no-repeat;filter:blur(5px)}body.albg .back{text-shadow:0 1px 4px #000}
 body.prbg{background:transparent}body.prbg::before{content:'';position:fixed;inset:-24px;z-index:-1;background:linear-gradient(rgba(8,12,16,.38),rgba(8,12,16,.58)),var(--prbg) center/cover no-repeat;filter:blur(5px)}body.prbg .back{text-shadow:0 1px 4px #000}
@@ -1311,6 +1313,8 @@ var PR_ART='../images/prayer-kneeling.webp';
 var PR_BG='../images/prayer-bg.webp';
 var AL_ART='../images/learning-reading.webp';
 var AL_BG='../images/learning-bg.webp';
+var DW_ART='../images/water-drinking.webp';
+var DW_BG='../images/water-bg.webp';
 var NAV_HAB='../images/nav-habits.webp';
 var NAV_HIS='../images/nav-history.webp';
 var OD_HEAD='../images/outdoor-time-head.webp';
@@ -1338,6 +1342,7 @@ function habitScreen(id){
  function upd(){(bn||ow).classList.toggle('done',isDone(h.id,t));}
  function refresh(){upd();progress();}
  upd();
+ if(h.id==='h7'||h.name==='Drinking Water'){var wa=document.createElement('img');wa.className='dwart';wa.src=DW_ART;wa.alt='Drinking water';el.appendChild(wa);}
  var p=TYPES.indexOf(h.type)>-1?panelFor(h,t,refresh):null;
  if(p){el.appendChild(p);return;}
  var d0=isDone(h.id,t);
@@ -1372,6 +1377,7 @@ function render(){
  if(route.name==='habits')document.documentElement.style.setProperty('--habbg','url('+HAB_BG+')');
  var prh=route.name==='habit'?habitById(route.id):null;var isPr=!!(prh&&(prh.id==='h9'||prh.name==='Prayer'));if(isPr)document.documentElement.style.setProperty('--prbg','url('+PR_BG+')');document.body.classList.toggle('prbg',isPr);
  var isAl=!!(prh&&(prh.id==='h3'||prh.name==='Active Learning'));if(isAl)document.documentElement.style.setProperty('--albg','url('+AL_BG+')');document.body.classList.toggle('albg',isAl);
+ var isDw=!!(prh&&(prh.id==='h7'||prh.name==='Drinking Water'));if(isDw)document.documentElement.style.setProperty('--dwbg','url('+DW_BG+')');document.body.classList.toggle('dwbg',isDw);
  document.documentElement.classList.toggle('habbg',route.name==='habits');document.documentElement.classList.toggle('cfgbg',route.name==='config'||route.name==='edit');
  progress();
  if(route.name==='habits')fitList();

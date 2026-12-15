@@ -530,13 +530,26 @@ body.cfg .panel .csh{min-height:36px}
 #cfgScr .csh,#editScr .csh{color:#ffe3bd;border-bottom-color:rgba(255,255,255,.28)}
 /* XP bar: blue outline once today reaches the win threshold (8 of 11) */
 .xpb.won{border-radius:14px;box-shadow:0 0 0 2px #4DA3FF,0 0 12px 3px rgba(77,163,255,.6)}
-/* Streak icon anchored on the header sticker's top-right corner, same on every habit page */
-.odhead .odheat,.odhead .odheat.heheat,.odhead .odheat.hid-h1,.odhead .odheat.hid-h9{left:auto;right:-8px;top:-18px;transform:none;width:54px;height:54px}
-@keyframes hcw{0%,100%{transform:rotate(-14deg) scale(1)}50%{transform:translateY(-3px) rotate(14deg) scale(1.1)}}
-@keyframes hww{0%,100%{transform:scale(1)}50%{transform:translateY(-3px) scale(1.14)}}
-@keyframes hhw{0%,100%{transform:scale(1) rotate(-3deg)}35%{transform:translateY(-2px) scale(1.12) rotate(3deg)}70%{transform:translateY(1px) scale(.95) rotate(-2deg)}}
+/* Streak icon centered in the empty right-side area of each header sticker */
+.odhead .odheat,.odhead .odheat.heheat{right:auto;transform:translate(-50%,-50%);height:auto;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:40px;container-type:size}
+.odhead .odheat.warm{font-size:min(40px,100cqw)}
+.odhead .odheat.hid-h1{left:79%;top:52%;width:15%}
+.odhead .odheat.hid-h2{left:78%;top:52%;width:17%}
+.odhead .odheat.hid-h3{left:77%;top:52%;width:17%}
+.odhead .odheat.hid-h4{left:77%;top:52%;width:17%}
+.odhead .odheat.hid-h5{left:82%;top:52%;width:15%}
+.odhead .odheat.hid-h6{left:80%;top:52%;width:16%}
+.odhead .odheat.hid-h7{left:83%;top:66%;width:13%}
+.odhead .odheat.hid-h8{left:78%;top:52%;width:18%}
+.odhead .odheat.hid-h9{left:84%;top:55%;width:13%}
+.odhead .odheat.hid-h10{left:82%;top:52%;width:15%}
+.odhead .odheat.hid-h11{left:83%;top:52%;width:14%}
+.odhead .odheat .hic,body.exbg .odhead .odheat .hic,body.pjbg .odhead .odheat .hic,body.slbg .odhead .odheat .hic{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+@keyframes hcw{0%,100%{transform:translate(-50%,-50%) rotate(-14deg) scale(1)}50%{transform:translate(-50%,-56%) rotate(14deg) scale(1.1)}}
+@keyframes hww{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-56%) scale(1.14)}}
+@keyframes hhw{0%,100%{transform:translate(-50%,-50%) scale(1) rotate(-3deg)}35%{transform:translate(-50%,-53%) scale(1.12) rotate(3deg)}70%{transform:translate(-50%,-49%) scale(.95) rotate(-2deg)}}
 .odhead .odheat.cold{animation-name:hcw}.odhead .odheat.warm{animation-name:hww}.odhead .odheat.hot{animation-name:hhw}
-.odhead .odheat .hic,body.exbg .odhead .odheat .hic,body.pjbg .odhead .odheat .hic,body.slbg .odhead .odheat .hic{display:block;width:54px;height:54px;max-width:none;max-height:none;object-fit:contain}
+
 </style>
 </head>
 <body>

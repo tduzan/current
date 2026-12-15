@@ -239,6 +239,21 @@ body.hkbg .panel{background:rgba(14,18,24,.66)}
 @media (prefers-reduced-motion:reduce){.wsl .wfill::before{animation:none}}
 /* Drinking Water (h7): total number in the app's subheader blue instead of green */
 body.dwbg #habitScr .panel .tot b{color:var(--blue)}
+/* Outdoor (h8): wood-framed landscape slider for "Today" */
+.osl{--op:0;--ok:39px;--oin:8px;--ofh:36px;position:relative;display:block;width:100%;height:44px;margin:2px 0}
+.osl .otrk{position:absolute;left:0;right:0;top:50%;height:var(--ofh);margin-top:calc(var(--ofh) / -2);border-radius:8px;box-sizing:border-box;padding:5px;pointer-events:none;
+ background:linear-gradient(180deg,#94622f 0%,#8a5a2e 45%,#7a4c26 100%);
+ box-shadow:0 3px 7px rgba(30,16,6,.5),inset 0 1px 0 rgba(255,220,170,.35),inset 0 -1px 0 rgba(50,28,10,.45)}
+.osl .oinn{position:absolute;inset:5px;border-radius:4px;overflow:hidden;background:#e4e4e2;box-shadow:inset 0 2px 3px rgba(0,0,0,.2),inset 0 -1px 1px rgba(255,255,255,.7)}
+.osl .oinn::after{content:'';position:absolute;inset:0;border-radius:4px;box-shadow:inset 0 0 0 3px #f7f6f2;pointer-events:none;z-index:2}
+.osl .oscene{position:absolute;left:0;top:0;height:100%;width:100%;display:block;
+ clip-path:inset(0 calc(100% - ((100% - var(--ok)) * var(--op) + var(--ok) / 2)) 0 0)}
+.osl .oknob{position:absolute;top:50%;width:var(--ok);height:var(--ok);margin-top:calc(var(--ok) / -2);left:calc(var(--oin) + (100% - 2*var(--oin) - var(--ok)) * var(--op));border-radius:50%;box-sizing:border-box;pointer-events:none;
+ background:radial-gradient(circle at 38% 32%,#2c6630 0%,#1f4d22 60%,#183e1b 100%);border:3px solid #8a8a4a;
+ box-shadow:inset 0 0 0 2px #ffffff,0 0 0 1px rgba(60,50,20,.35),0 2px 5px rgba(20,12,4,.5)}
+.osl .oknob svg{position:absolute;left:50%;top:50%;width:62%;height:62%;transform:translate(-50%,-50%);display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.osl input[type=range]{position:absolute;left:0;top:0;width:100%;height:44px;margin:0;padding:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:transparent;touch-action:pan-y}
+.osl .slt{position:relative;top:41px;margin-top:0}
 /* Habit-page menus and buttons slide in from the left on navigation (staggered top to bottom) */
 @keyframes menuSlideL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 #habitScr .mslide{animation:menuSlideL .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--msd,0ms)}
@@ -728,6 +743,50 @@ function waterSkin(w,r){
  function up(){var mn=+r.min||0,mx=+r.max||100,v=+r.value||0;var p=mx>mn?(v-mn)/(mx-mn):0;w.style.setProperty('--wp',Math.max(0,Math.min(1,p)).toFixed(4));}
  up();r.addEventListener('input',up);r.addEventListener('change',up);
 }
+function outdoorSkin(w,r){
+ w.classList.add('osl');
+ var NS='http://www.w3.org/2000/svg';
+ function svg(vb,inner){var e=document.createElementNS(NS,'svg');e.setAttribute('viewBox',vb);e.setAttribute('aria-hidden','true');e.innerHTML=inner;return e;}
+ var tr=mk('div','otrk'),inn=mk('div','oinn');
+ var scene=svg('0 0 640 80','<defs>'
+  +'<linearGradient id="odSky" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7cc45a"/><stop offset=".55" stop-color="#a9bd63"/><stop offset="1" stop-color="#cfc48a"/></linearGradient>'
+  +'<linearGradient id="odFar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6fb84e"/><stop offset=".55" stop-color="#9fb268"/><stop offset="1" stop-color="#c3b57c"/></linearGradient>'
+  +'<linearGradient id="odMid" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4aa632"/><stop offset=".55" stop-color="#84a04a"/><stop offset="1" stop-color="#ab9d5c"/></linearGradient>'
+  +'<linearGradient id="odNear" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a9a28"/><stop offset=".55" stop-color="#6f8f3c"/><stop offset="1" stop-color="#9a8e50"/></linearGradient>'
+  +'<linearGradient id="odPine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f5e1c"/><stop offset=".55" stop-color="#4a6428"/><stop offset="1" stop-color="#6a6432"/></linearGradient>'
+  +'<linearGradient id="odHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".28"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>'
+  +'</defs>'
+  +'<rect width="640" height="80" fill="url(#odSky)"/>'
+  +'<path fill="url(#odFar)" d="M0 52L38 22L62 40L98 14L132 44L160 28L196 46L236 18L270 42L304 26L340 48L378 16L414 40L450 24L488 46L526 20L560 42L600 26L640 46V80H0z"/>'
+  +'<path fill="#ffffff" opacity=".35" d="M98 14l10 9-5-1-5 4-4-3-5 2zM236 18l9 8-5-1-4 3-4-3-4 2zM378 16l9 8-5-1-4 3-4-3-4 2zM526 20l9 8-5-1-4 3-4-3-4 2z"/>'
+  +'<path fill="url(#odMid)" d="M0 64L30 40L58 56L90 34L124 58L150 44L186 62L222 38L256 58L290 42L326 62L362 36L396 58L430 44L466 62L502 38L538 58L574 42L610 60L640 46V80H0z"/>'
+  +'<path fill="url(#odNear)" d="M0 80V66Q40 56 80 64T160 62T240 66T320 60T400 65T480 61T560 66T640 62V80z"/>'
+  +'<g fill="url(#odPine)">'
+  +'<g id="odPines"><path d="M14 80V66l-6 2 7-10-4 1 6-9-4 1 6-11 6 11-4-1 6 9-4-1 7 10-6-2v14z"/>'
+  +'<path d="M30 80V70l-5 1 6-8-3 1 5-7-3 1 5-9 5 9-3-1 5 7-3-1 6 8-5-1v10z"/>'
+  +'<path d="M52 80V68l-6 2 7-9-4 1 6-8-3 1 5-10 5 10-3-1 6 8-4-1 7 9-6-2v12z"/>'
+  +'<path d="M118 80V69l-5 2 6-8-3 1 5-8-3 1 5-9 5 9-3-1 5 8-3-1 6 8-5-2v11z"/>'
+  +'<path d="M134 80V72l-4 1 5-7-3 1 4-6-2 1 4-7 4 7-2-1 4 6-3-1 5 7-4-1v8z"/>'
+  +'<path d="M212 80V67l-6 2 7-10-4 1 6-9-4 1 6-11 6 11-4-1 6 9-4-1 7 10-6-2v13z"/>'
+  +'<path d="M228 80V71l-4 1 5-7-3 1 4-6-2 1 4-8 4 8-2-1 4 6-3-1 5 7-4-1v9z"/>'
+  +'<path d="M306 80V69l-5 2 6-8-3 1 5-8-3 1 5-9 5 9-3-1 5 8-3-1 6 8-5-2v11z"/>'
+  +'<path d="M322 80V72l-4 1 5-7-3 1 4-6-2 1 4-7 4 7-2-1 4 6-3-1 5 7-4-1v8z"/>'
+  +'<path d="M400 80V66l-6 2 7-10-4 1 6-9-4 1 6-11 6 11-4-1 6 9-4-1 7 10-6-2v14z"/>'
+  +'<path d="M416 80V71l-4 1 5-7-3 1 4-6-2 1 4-8 4 8-2-1 4 6-3-1 5 7-4-1v9z"/>'
+  +'<path d="M494 80V68l-6 2 7-9-4 1 6-8-3 1 5-10 5 10-3-1 6 8-4-1 7 9-6-2v12z"/>'
+  +'<path d="M510 80V72l-4 1 5-7-3 1 4-6-2 1 4-7 4 7-2-1 4 6-3-1 5 7-4-1v8z"/>'
+  +'<path d="M590 80V67l-6 2 7-10-4 1 6-9-4 1 6-11 6 11-4-1 6 9-4-1 7 10-6-2v13z"/>'
+  +'<path d="M606 80V71l-4 1 5-7-3 1 4-6-2 1 4-8 4 8-2-1 4 6-3-1 5 7-4-1v9z"/></g>'
+  +'</g>'
+  +'<rect width="640" height="80" fill="url(#odHaze)"/>');
+ scene.setAttribute('class','oscene');scene.setAttribute('preserveAspectRatio','xMinYMid slice');
+ inn.appendChild(scene);tr.appendChild(inn);
+ var kn=mk('div','oknob');
+ kn.appendChild(svg('0 0 32 32','<path fill="#ffffff" d="M2 26L12 8l5 8 3-4 10 14z"/><path fill="#ffffff" d="M15 26l7-11 8 11z" opacity=".85"/><path fill="#1f4d22" d="M12 8l-2.6 4.6 1.6-.9 1.2 1.3 1.3-1.4 1.5.9z" />'));
+ w.insertBefore(tr,r);w.insertBefore(kn,r);
+ function up(){var mn=+r.min||0,mx=+r.max||100,v=+r.value||0;var p=mx>mn?(v-mn)/(mx-mn):0;w.style.setProperty('--op',Math.max(0,Math.min(1,p)).toFixed(4));}
+ up();r.addEventListener('input',up);r.addEventListener('change',up);
+}
 function slWrap(r,max,marks,tol){
  var w=mk('div','slw'),h=r.oninput;
  r.oninput=function(){var v=+r.value;for(var i=0;i<marks.length;i++){if(Math.abs(v-marks[i])<=tol){r.value=marks[i];break;}}if(h)h.call(r);};
@@ -785,7 +844,9 @@ function waterPanel(t,onChange){
 function outdoorPanel(t,onChange){
  var p=mk('div','panel');
  var g=Math.min(120,state.outdoor.goal);
- p.appendChild(sliderRow('Today',function(){return od(t);},function(n){state.outdoor.byDate[t]=n;save();onChange();},120,function(n){return n+' / '+g+' min';},50,{marks:range15(120),tol:3}));
+ var orow=sliderRow('Today',function(){return od(t);},function(n){state.outdoor.byDate[t]=n;save();onChange();},120,function(n){return n+' / '+g+' min';},50,{marks:range15(120),tol:3});
+ var osw=orow.querySelector('.slw');if(osw)outdoorSkin(osw,osw.querySelector('input'));
+ p.appendChild(orow);
  return p;
 }
 function hm(getMin,setMin){

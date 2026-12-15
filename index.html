@@ -528,6 +528,28 @@ body.cfg .panel .csh{min-height:36px}
 #histScr.hsel .wallcal.r6 .paper{padding-bottom:12px}
 #histScr.hsel .wallcal.r6 .daydet .csh{min-height:33px}
 #cfgScr .csh,#editScr .csh{color:#ffe3bd;border-bottom-color:rgba(255,255,255,.28)}
+/* XP bar: blue outline once today reaches the win threshold (8 of 11) */
+.xpb.won{border-radius:14px;box-shadow:0 0 0 2px #4DA3FF,0 0 12px 3px rgba(77,163,255,.6)}
+/* Streak icon centered in the empty right-side area of each header sticker */
+.odhead .odheat,.odhead .odheat.heheat{right:auto;transform:translate(-50%,-50%);height:auto;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:40px;container-type:size}
+.odhead .odheat.warm{font-size:min(40px,100cqw)}
+.odhead .odheat.hid-h1{left:79%;top:52%;width:15%}
+.odhead .odheat.hid-h2{left:78%;top:52%;width:17%}
+.odhead .odheat.hid-h3{left:77%;top:52%;width:17%}
+.odhead .odheat.hid-h4{left:77%;top:52%;width:17%}
+.odhead .odheat.hid-h5{left:82%;top:52%;width:15%}
+.odhead .odheat.hid-h6{left:80%;top:52%;width:16%}
+.odhead .odheat.hid-h7{left:83%;top:66%;width:13%}
+.odhead .odheat.hid-h8{left:78%;top:52%;width:18%}
+.odhead .odheat.hid-h9{left:84%;top:55%;width:13%}
+.odhead .odheat.hid-h10{left:82%;top:52%;width:15%}
+.odhead .odheat.hid-h11{left:83%;top:52%;width:14%}
+.odhead .odheat .hic,body.exbg .odhead .odheat .hic,body.pjbg .odhead .odheat .hic,body.slbg .odhead .odheat .hic{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+@keyframes hcw{0%,100%{transform:translate(-50%,-50%) rotate(-14deg) scale(1)}50%{transform:translate(-50%,-56%) rotate(14deg) scale(1.1)}}
+@keyframes hww{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-56%) scale(1.14)}}
+@keyframes hhw{0%,100%{transform:translate(-50%,-50%) scale(1) rotate(-3deg)}35%{transform:translate(-50%,-53%) scale(1.12) rotate(3deg)}70%{transform:translate(-50%,-49%) scale(.95) rotate(-2deg)}}
+.odhead .odheat.cold{animation-name:hcw}.odhead .odheat.warm{animation-name:hww}.odhead .odheat.hot{animation-name:hhw}
+
 </style>
 </head>
 <body>
@@ -692,6 +714,7 @@ function artSlot(name,fallback){
  im.src='art/'+name+'.png';w.appendChild(im);return w;
 }
 function hicon(h){return artSlot('icon-'+h.id,mk('span','hico',(HICON[h.id]||'●')+'\uFE0E'));}
+var STREAK_HOT='images/streak-hot.webp',STREAK_COLD='images/streak-cold.webp';
 var HEAT_ICON={cold:'❄',warm:'♨',hot:'🔥'};
 function heat(id){
  var keys=Object.keys(state.days).sort();
@@ -836,6 +859,7 @@ function progress(){
  document.getElementById('fill').style.width=p+'%';
  var x=document.getElementById('xp');
  x.textContent='';
+ var xb=document.querySelector('#list .xpb');if(xb)xb.classList.toggle('won',n>=8);
 }
 var HNAME={h1:'Exercise',h2:'Personal Projects',h3:'Active Learning',h4:'Nightly Reset',h5:'Daily Bible Reading',h6:'Quality Time',h7:'Water',h8:'Outdoor Time',h9:'Prayer',h10:'Phone AFK',h11:'Healthy Eating'};
 function hname(h){var m=/^h(\d+)$/.exec(h.id||'');var seed=m?SEED[+m[1]-1]:null;return(HNAME[h.id]&&h.name===seed)?HNAME[h.id]:h.name;}
@@ -1644,6 +1668,8 @@ function xpBar(list){
  var p=max?earn/max*100:0;
  w.innerHTML='<div class="xpt"><img class="xpi" alt="" src="'+XPB_TRACK+'"><img class="xpi xpf" alt="" src="'+XPB_FILL+'" style="clip-path:inset(0 '+(100-p)+'% 0 0)"></div><img class="xpi" alt="" src="'+XPB_FRAME+'"><span class="xpl">XP '+earn+' / '+max+'</span>';
  w.setAttribute('aria-label','Daily XP '+earn+' of '+max);
+ var nd=0;state.habits.forEach(function(h){if(isDone(h.id,t))nd++;});
+ w.classList.toggle('won',nd>=8);
  list.appendChild(w);
 }
 var XPB_FRAME='images/xp-bar-frame.webp';
@@ -1733,7 +1759,9 @@ function habitScreen(id){
  var hd=mk('div','phd');var hi=heat(h.id);
  if(h.id==='h1'||h.id==='h2'||h.id==='h3'||h.id==='h4'||h.id==='h5'||h.id==='h6'||h.id==='h7'||h.id==='h8'||h.id==='h9'||h.id==='h10'||h.id==='h11'){
  var ow=mk('div','odhead');var oi=document.createElement('img');oi.src=h.id==='h9'?PR_HEAD:h.id==='h10'?BT_HEAD:h.id==='h7'?DW_HEAD:h.id==='h3'?AL_HEAD:h.id==='h4'?NR_HEAD:h.id==='h1'?EX_HEAD:h.id==='h5'?BR_HEAD:h.id==='h6'?FT_HEAD:h.id==='h2'?PP_HEAD:h.id==='h8'?OD_HEAD:HE_HEAD;oi.alt=hname(h);ow.appendChild(oi);
- ow.appendChild(mk('span',(h.id!=='h8'?'heheat ':'')+'odheat hid-'+h.id+' '+(hi||''),hi?HEAT_ICON[hi]:''));hd.appendChild(ow);
+ var hs=mk('span',(h.id!=='h8'?'heheat ':'')+'odheat hid-'+h.id+' '+(hi||''));
+ if(hi==='hot'||hi==='cold'){var him=document.createElement('img');him.className='hic';him.src=hi==='hot'?STREAK_HOT:STREAK_COLD;him.alt=hi==='hot'?'Hot streak':'Cold streak';hs.appendChild(him);}else if(hi)hs.textContent=HEAT_ICON[hi];
+ ow.appendChild(hs);hd.appendChild(ow);
  }else{
  var bn=mk('div','hbanner');
  bn.appendChild(mk('span','hbico',HEMO[h.id]||'●'));

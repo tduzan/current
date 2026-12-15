@@ -271,6 +271,23 @@ body.dwbg #habitScr .panel .tot b{color:var(--blue)}
 .fsl .fknob{position:absolute;top:50%;width:var(--fk);height:var(--fk);margin-top:calc(var(--fk) / -2);left:calc(var(--fr) + (100% - 2*var(--fr) - var(--fk)) * var(--fp));border-radius:50%;box-sizing:border-box;pointer-events:none;
  background:#ee6a2c;box-shadow:inset 0 -3px 0 rgba(170,62,14,.55),inset 0 2px 2px rgba(255,190,140,.35),0 3px 6px rgba(60,25,5,.45),0 1px 2px rgba(0,0,0,.3)}
 .fsl input[type=range]{position:absolute;left:0;top:0;width:100%;height:44px;margin:0;padding:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:transparent;touch-action:pan-y}
+/* Phone AFK / Bricked (h10): anti-phone slider replacing Hours + Minutes */
+.brow{display:flex;flex-direction:row;align-items:center;gap:10px;margin-top:8px}
+.brow .bval{flex:none;width:72px;text-align:right;color:var(--text);font-size:15px;white-space:nowrap}
+.bsl{--bp:0;--bk:38px;--bf:5px;--bt:32px;position:relative;display:block;flex:1;min-width:0;height:44px}
+.bsl .btrk{position:absolute;left:0;right:0;top:50%;height:var(--bt);margin-top:calc(var(--bt) / -2);border-radius:999px;box-sizing:border-box;border:var(--bf) solid #5a7290;background:#ececee;overflow:hidden;pointer-events:none;
+ box-shadow:0 0 0 1px #3f526a,0 3px 7px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.18)}
+.bsl .btrk::after{content:'';position:absolute;inset:0;border-radius:999px;box-shadow:inset 0 2px 3px rgba(40,50,70,.22),inset 0 -1px 1px rgba(255,255,255,.8);pointer-events:none;z-index:2}
+.bsl .bfill{position:absolute;left:0;top:0;bottom:0;width:calc((100% - var(--bk)) * var(--bp) + var(--bk) / 2);pointer-events:none;
+ background-color:#4a8fc8;
+ background-image:radial-gradient(circle,rgba(255,255,255,.42) .7px,rgba(255,255,255,0) 1px),linear-gradient(90deg,#3f78b8 0%,#4d92cb 55%,#5fb0e0 100%);
+ background-size:4px 4px,100% 100%;
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.3),inset 0 -2px 2px rgba(20,50,90,.2)}
+.bsl .bknob{position:absolute;top:50%;width:var(--bk);height:var(--bk);margin-top:calc(var(--bk) / -2);left:calc(var(--bf) + (100% - 2*var(--bf) - var(--bk)) * var(--bp));border-radius:50%;box-sizing:border-box;pointer-events:none;
+ background:radial-gradient(circle at 40% 32%,#4a607c 0%,#3d5068 60%,#34455a 100%);border:3px solid #6b82a0;
+ box-shadow:0 0 0 1px rgba(30,40,55,.55),0 3px 6px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.2)}
+.bsl .bknob svg{position:absolute;left:50%;top:50%;width:64%;height:64%;transform:translate(-50%,-50%);display:block}
+.bsl input[type=range]{position:absolute;left:0;top:0;width:100%;height:44px;margin:0;padding:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:transparent;touch-action:pan-y}
 /* Habit-page menus and buttons slide in from the left on navigation (staggered top to bottom) */
 @keyframes menuSlideL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 #habitScr .mslide{animation:menuSlideL .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--msd,0ms)}
@@ -812,6 +829,30 @@ function familySkin(l){
  function up(){var mn=+r.min||0,mx=+r.max||100,v=+r.value||0;var p=mx>mn?(v-mn)/(mx-mn):0;w.style.setProperty('--fp',Math.max(0,Math.min(1,p)).toFixed(4));}
  up();r.addEventListener('input',up);r.addEventListener('change',up);
 }
+function brickSlider(t,onChange){
+ var cur=bd(t);
+ var mx=Math.max(480,Math.ceil(cur/15)*15);
+ var row=mk('div','brow');
+ var w=mk('div','bsl');
+ var r=document.createElement('input');r.type='range';r.min=0;r.max=mx;r.step=15;r.value=cur;
+ r.setAttribute('aria-label','Actual time today');
+ w.appendChild(r);
+ var v=mk('span','bval val','');
+ function fmt(m){return Math.floor(m/60)+'h '+(m%60)+'m';}
+ function show(){v.textContent=fmt(bd(t));}
+ var NS='http://www.w3.org/2000/svg';
+ var tr=mk('div','btrk'),fi=mk('div','bfill');tr.appendChild(fi);
+ var kn=mk('div','bknob');
+ var ic=document.createElementNS(NS,'svg');ic.setAttribute('viewBox','0 0 32 32');ic.setAttribute('aria-hidden','true');
+ ic.innerHTML='<rect x="10" y="4.5" width="12" height="23" rx="2.6" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M14 7h4" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/><path d="M6.5 6.5l19 19M25.5 6.5l-19 19" stroke="#3d5068" stroke-width="4.6" stroke-linecap="round"/><path d="M6.5 6.5l19 19M25.5 6.5l-19 19" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>';
+ kn.appendChild(ic);
+ w.insertBefore(tr,r);w.insertBefore(kn,r);
+ function up(){var mn=+r.min||0,mxx=+r.max||100,val=bd(t)||0;var p=mxx>mn?(val-mn)/(mxx-mn):0;w.style.setProperty('--bp',Math.max(0,Math.min(1,p)).toFixed(4));}
+ r.addEventListener('input',function(){state.brick.byDate[t]=parseInt(r.value,10)||0;save();up();show();onChange();});
+ up();show();
+ row.appendChild(w);row.appendChild(v);
+ return row;
+}
 function slWrap(r,max,marks,tol){
  var w=mk('div','slw'),h=r.oninput;
  r.oninput=function(){var v=+r.value;for(var i=0;i<marks.length;i++){if(Math.abs(v-marks[i])<=tol){r.value=marks[i];break;}}if(h)h.call(r);};
@@ -888,7 +929,8 @@ function brickPanel(t,onChange){
   hm(getMin,setMin).forEach(function(x){g.appendChild(x);});
   p.appendChild(g);
  }
- block('Actual time today',function(){return bd(t);},function(m){state.brick.byDate[t]=m;save();onChange();});
+ p.appendChild(mk('div','tot','Actual time today'));
+ p.appendChild(brickSlider(t,onChange));
  p.appendChild(mk('div','note','Goal '+Math.floor(state.brick.goal/60)+'h '+(state.brick.goal%60)+'m'));
  return p;
 }

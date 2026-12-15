@@ -828,7 +828,17 @@ function outdoorSkin(w,r){
 }
 function notchSnap(r,step,tol){
  var h=r.oninput;
- r.oninput=function(){var v=+r.value,m=Math.round(v/step)*step;if(Math.abs(v-m)<=tol)r.value=m;if(h)h.call(r);};
+ r.oninput=function(){var v=+r.value;r.value=Math.round(v/step)*step;if(h)h.call(r);};
+ r.addEventListener('keydown',function(e){
+  var k=e.key,v=+r.value||0,mx=+r.max||100,mn=+r.min||0,n=null;
+  if(k==='ArrowRight'||k==='ArrowUp'||k==='PageUp')n=(Math.floor(v/step)+1)*step;
+  else if(k==='ArrowLeft'||k==='ArrowDown'||k==='PageDown')n=(Math.ceil(v/step)-1)*step;
+  else if(k==='Home')n=mn;
+  else if(k==='End')n=mx;
+  if(n===null)return;
+  e.preventDefault();n=Math.max(mn,Math.min(mx,n));
+  if(n!==v){r.value=n;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}));}
+ });
 }
 function addNotches(w,max,step,labelEvery,fmt){
  var tk=mk('div','slt');

@@ -288,6 +288,11 @@ body.dwbg #habitScr .panel .tot b{color:var(--blue)}
  box-shadow:0 0 0 1px rgba(30,40,55,.55),0 3px 6px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.2)}
 .bsl .bknob svg{position:absolute;left:50%;top:50%;width:64%;height:64%;transform:translate(-50%,-50%);display:block}
 .bsl input[type=range]{position:absolute;left:0;top:0;width:100%;height:44px;margin:0;padding:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:transparent;touch-action:pan-y}
+/* Notches under the Family Time and Bricked Time sliders */
+.fsl .slt,.bsl .slt{position:relative;top:0;margin:41px 23px 0}
+.fsl,.bsl{height:auto;min-height:44px}
+.bsl .slt span.nb{padding-top:5px}.bsl .slt span.nb::before{height:3px;opacity:.7}
+.brow{align-items:flex-start}.brow .bval{line-height:44px}
 /* Habit-page menus and buttons slide in from the left on navigation (staggered top to bottom) */
 @keyframes menuSlideL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 #habitScr .mslide{animation:menuSlideL .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--msd,0ms)}
@@ -821,20 +826,42 @@ function outdoorSkin(w,r){
  function up(){var mn=+r.min||0,mx=+r.max||100,v=+r.value||0;var p=mx>mn?(v-mn)/(mx-mn):0;w.style.setProperty('--op',Math.max(0,Math.min(1,p)).toFixed(4));}
  up();r.addEventListener('input',up);r.addEventListener('change',up);
 }
+function notchSnap(r,step,tol){
+ var h=r.oninput;
+ r.oninput=function(){var v=+r.value;r.value=Math.round(v/step)*step;if(h)h.call(r);};
+ r.addEventListener('keydown',function(e){
+  var k=e.key,v=+r.value||0,mx=+r.max||100,mn=+r.min||0,n=null;
+  if(k==='ArrowRight'||k==='ArrowUp'||k==='PageUp')n=(Math.floor(v/step)+1)*step;
+  else if(k==='ArrowLeft'||k==='ArrowDown'||k==='PageDown')n=(Math.ceil(v/step)-1)*step;
+  else if(k==='Home')n=mn;
+  else if(k==='End')n=mx;
+  if(n===null)return;
+  e.preventDefault();n=Math.max(mn,Math.min(mx,n));
+  if(n!==v){r.value=n;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}));}
+ });
+}
+function addNotches(w,max,step,labelEvery,fmt){
+ var tk=mk('div','slt');
+ for(var m=0;m<=max;m+=step){var lab=(m%labelEvery===0);var s=mk('span',lab?'':'nb',lab?fmt(m):'');s.style.left=(m/max*100)+'%';tk.appendChild(s);}
+ w.appendChild(tk);return tk;
+}
 function familySkin(l){
  var r=l.querySelector('input[type=range]');if(!r)return;
  var w=mk('div','fsl');r.parentNode.insertBefore(w,r);w.appendChild(r);
  var tr=mk('div','ftrk'),fi=mk('div','ffill'),kn=mk('div','fknob');
  tr.appendChild(fi);w.insertBefore(tr,r);w.insertBefore(kn,r);
+ notchSnap(r,20,4);
+ var fmx=+r.max||60;
+ addNotches(w,fmx,20,20,function(m){return String(m);});
  function up(){var mn=+r.min||0,mx=+r.max||100,v=+r.value||0;var p=mx>mn?(v-mn)/(mx-mn):0;w.style.setProperty('--fp',Math.max(0,Math.min(1,p)).toFixed(4));}
  up();r.addEventListener('input',up);r.addEventListener('change',up);
 }
 function brickSlider(t,onChange){
  var cur=bd(t);
- var mx=Math.max(480,Math.ceil(cur/15)*15);
+ var mx=Math.max(480,Math.ceil(cur/20)*20);
  var row=mk('div','brow');
  var w=mk('div','bsl');
- var r=document.createElement('input');r.type='range';r.min=0;r.max=mx;r.step=15;r.value=cur;
+ var r=document.createElement('input');r.type='range';r.min=0;r.max=mx;r.step=1;r.value=cur;
  r.setAttribute('aria-label','Actual time today');
  w.appendChild(r);
  var v=mk('span','bval val','');
@@ -847,6 +874,8 @@ function brickSlider(t,onChange){
  ic.innerHTML='<rect x="10" y="4.5" width="12" height="23" rx="2.6" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M14 7h4" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/><path d="M6.5 6.5l19 19M25.5 6.5l-19 19" stroke="#3d5068" stroke-width="4.6" stroke-linecap="round"/><path d="M6.5 6.5l19 19M25.5 6.5l-19 19" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>';
  kn.appendChild(ic);
  w.insertBefore(tr,r);w.insertBefore(kn,r);
+ notchSnap(r,20,4);
+ addNotches(w,mx,40,120,function(m){return (m/60)+'h';});
  function up(){var mn=+r.min||0,mxx=+r.max||100,val=bd(t)||0;var p=mxx>mn?(val-mn)/(mxx-mn):0;w.style.setProperty('--bp',Math.max(0,Math.min(1,p)).toFixed(4));}
  r.addEventListener('input',function(){state.brick.byDate[t]=parseInt(r.value,10)||0;save();up();show();onChange();});
  up();show();
